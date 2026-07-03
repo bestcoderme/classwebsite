@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enemind — BSc EEE Titans | Chuka University Faculty of Engineering</title>
+<meta name="description" content="Enemind: the class hub for Chuka University BSc EEE Titans. Register, get class reminders and event alerts, access timetable, assignments and study documents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0A1B33;
+    --navy-mid:#14335C;
+    --paper:#F4F6F8;
+    --card:#FFFFFF;
+    --ink:#132030;
+    --ink-soft:#4C5C6D;
+    --gold:#E8A33D;
+    --copper:#C97A3D;
+    --green:#34B76B;
+    --red:#D6534B;
+    --line-dark:#24405E;
+    --line-light:#DCE3E9;
+    --radius:10px;
+    --mono:'IBM Plex Mono', monospace;
+    --display:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--body);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .container{max-width:1180px; margin:0 auto; padding:0 24px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--copper);
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px; height:7px;
+    background:var(--gold);
+    border-radius:1px;
+    transform:rotate(45deg);
+    flex-shrink:0;
+  }
+  h1,h2,h3,h4{font-family:var(--display); font-weight:700; line-height:1.15; color:var(--navy-deep);}
+  h2{font-size:clamp(1.6rem,3vw,2.3rem); margin-bottom:6px;}
+  .section-sub{color:var(--ink-soft); max-width:640px; margin-bottom:36px; font-size:0.98rem;}
+  section{padding:72px 0;}
+  section.alt{background:var(--card); border-top:1px solid var(--line-light); border-bottom:1px solid var(--line-light);}
+
+  /* ---------- circuit divider signature ---------- */
+  .trace{width:100%; height:26px; display:block;}
+  .trace path{
+    fill:none; stroke:var(--gold); stroke-width:1.4; opacity:0.55;
+    stroke-dasharray:5 7;
+    animation:trace-flow 6s linear infinite;
+  }
+  @keyframes trace-flow{ to{ stroke-dashoffset:-120; } }
+
+  /* ---------- top status bar ---------- */
+  .statusbar{
+    background:var(--navy-deep);
+    color:#B9C6D6;
+    font-family:var(--mono);
+    font-size:0.7rem;
+    letter-spacing:0.04em;
+  }
+  .statusbar .container{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:7px 24px; flex-wrap:wrap; gap:6px;
+  }
+  .led{display:inline-flex; align-items:center; gap:6px;}
+  .led span.dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 6px var(--green);
+    animation:blink 2.4s ease-in-out infinite;
+  }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  /* ---------- nav ---------- */
+  header.site{
+    background:var(--navy-deep);
+    position:sticky; top:0; z-index:50;
+    border-bottom:1px solid var(--line-dark);
+  }
+  .navwrap{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px; height:34px; flex-shrink:0;
+  }
+  .brand-text{color:#fff; font-family:var(--display); font-weight:700; font-size:1.05rem; line-height:1.1;}
+  .brand-text small{
+    display:block; font-family:var(--mono); font-weight:400; font-size:0.62rem;
+    letter-spacing:0.1em; color:var(--gold); text-transform:uppercase; margin-top:2px;
+  }
+  nav.links{display:flex; gap:2px; flex-wrap:wrap;}
+  nav.links a{
+    color:#C7D2DE; font-size:0.83rem; font-weight:500;
+    padding:8px 12px; border-radius:6px; transition:.15s;
+    font-family:var(--body);
+  }
+  nav.links a:hover{background:rgba(232,163,61,0.12); color:var(--gold);}
+  nav.links a.admin{
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.05em;
+    border:1px solid var(--line-dark); color:var(--gold);
+  }
+  .navtoggle{display:none; background:none; border:1px solid var(--line-dark); color:#fff; padding:8px 10px; border-radius:6px; font-size:1rem;}
+  @media(max-width:980px){
+    nav.links{
+      display:none; position:absolute; top:100%; left:0; right:0;
+      background:var(--navy-mid); flex-direction:column; padding:10px; gap:0;
+      border-bottom:1px solid var(--line-dark);
+    }
+    nav.links.open{display:flex;}
+    nav.links a{padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.06);}
+    .navtoggle{display:block;}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    background:radial-gradient(1200px 500px at 85% -10%, rgba(232,163,61,0.14), transparent),
+               linear-gradient(180deg, var(--navy-deep), var(--navy-mid));
+    color:#fff;
+    overflow:hidden;
+    padding:88px 0 64px;
+  }
+  .hero .container{position:relative; z-index:2;}
+  .hero-grid{display:grid; grid-template-columns:1.15fr 0.85fr; gap:48px; align-items:center;}
+  @media(max-width:880px){ .hero-grid{grid-template-columns:1fr;} }
+  .hero h1{
+    color:#fff; font-size:clamp(2.1rem,4.4vw,3.4rem); letter-spacing:-0.01em;
+  }
+  .hero h1 .accent{color:var(--gold);}
+  .hero p.lead{
+    color:#C7D2DE; font-size:1.05rem; max-width:520px; margin:16px 0 28px;
+  }
+  .hero-ctas{display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--body); font-weight:600; font-size:0.92rem;
+    padding:13px 22px; border-radius:8px; border:1px solid transparent;
+    cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    transition:.15s;
+  }
+  .btn-gold{background:var(--gold); color:#1A1305;}
+  .btn-gold:hover{background:#f0b155;}
+  .btn-outline{border-color:rgba(255,255,255,0.35); color:#fff;}
+  .btn-outline:hover{border-color:var(--gold); color:var(--gold);}
+  .btn-navy{background:var(--navy-deep); color:#fff;}
+  .btn-navy:hover{background:var(--navy-mid);}
+  .btn:disabled{opacity:0.55; cursor:not-allowed;}
+  .btn-block{width:100%; justify-content:center;}
+
+  .hero-chips{display:flex; gap:10px; flex-wrap:wrap; margin-top:32px;}
+  .chip{
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.03em;
+    background:rgba(255,255,255,0.06); border:1px solid var(--line-dark);
+    color:#D8E1EA; padding:8px 12px; border-radius:20px;
+    display:flex; align-items:center; gap:6px;
+  }
+
+  /* circuit board svg panel */
+  .circuit-panel{
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--line-dark);
+    border-radius:14px;
+    padding:22px;
+  }
+  .circuit-panel .cp-title{font-family:var(--mono); font-size:0.7rem; color:var(--gold); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:14px;}
+  .circuit-panel .cp-row{display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px dashed var(--line-dark); font-size:0.85rem; color:#C7D2DE;}
+  .circuit-panel .cp-row:last-child{border-bottom:none;}
+  .circuit-panel .cp-row b{color:#fff; font-family:var(--mono); font-weight:500;}
+
+  /* ---------- cards / grids ---------- */
+  .grid{display:grid; gap:20px;}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:820px){ .grid-3, .grid-2{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--card); border:1px solid var(--line-light);
+    border-radius:var(--radius); padding:22px;
+  }
+  .card .tag{
+    font-family:var(--mono); font-size:0.66rem; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--copper); background:rgba(201,122,61,0.1); padding:3px 8px; border-radius:4px;
+    display:inline-block; margin-bottom:10px;
+  }
+  .card h3{font-size:1.02rem; margin-bottom:6px;}
+  .card p{color:var(--ink-soft); font-size:0.9rem;}
+
+  /* timetable */
+  table.timetable{width:100%; border-collapse:collapse; font-size:0.87rem; background:var(--card); border:1px solid var(--line-light); border-radius:var(--radius); overflow:hidden;}
+  table.timetable thead th{
+    background:var(--navy-deep); color:#fff; font-family:var(--mono); font-weight:500;
+    text-align:left; padding:11px 14px; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase;
+  }
+  table.timetable td{padding:11px 14px; border-top:1px solid var(--line-light); color:var(--ink);}
+  table.timetable tr:nth-child(even) td{background:#FAFBFC;}
+  .table-scroll{overflow-x:auto;}
+  .venue-tag{font-family:var(--mono); font-size:0.78rem; background:rgba(52,183,107,0.1); color:#1E7C46; padding:2px 8px; border-radius:4px;}
+
+  /* announcements */
+  .announce-item{display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--line-light);}
+  .announce-item:last-child{border-bottom:none;}
+  .announce-date{font-family:var(--mono); font-size:0.72rem; color:var(--copper); min-width:78px;}
+
+  /* personnel */
+  .person{text-align:center;}
+  .avatar-ring{
+    width:84px; height:84px; border-radius:50%; margin:0 auto 12px;
+    background:linear-gradient(135deg,var(--gold),var(--copper));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:700; color:#fff; font-size:1.4rem;
+  }
+
+  /* ---------- registration ---------- */
+  .reg-wrap{display:grid; grid-template-columns:1fr 1fr; gap:32px;}
+  @media(max-width:900px){ .reg-wrap{grid-template-columns:1fr;} }
+  .form-card{background:var(--card); border:1px solid var(--line-light); border-radius:14px; padding:28px;}
+  .field{margin-bottom:18px;}
+  .field label{display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px; color:var(--navy-deep);}
+  .field input[type=text], .field input[type=email], .field input[type=tel]{
+    width:100%; padding:11px 13px; border:1px solid var(--line-light); border-radius:8px;
+    font-family:var(--body); font-size:0.92rem; background:#FBFCFD;
+  }
+  .field input:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold);}
+  .upload-box{
+    border:1.5px dashed var(--line-light); border-radius:10px; padding:18px; text-align:center;
+    cursor:pointer; transition:.15s; background:#FBFCFD;
+  }
+  .upload-box:hover{border-color:var(--gold);}
+  .upload-box input{display:none;}
+  #imgPreview{width:64px; height:64px; border-radius:50%; object-fit:cover; margin:0 auto 8px; display:none; border:2px solid var(--gold);}
+  .upload-hint{font-size:0.78rem; color:var(--ink-soft); font-family:var(--mono);}
+  .form-note{font-size:0.78rem; color:var(--ink-soft); margin-top:14px;}
+  .form-msg{margin-top:14px; font-size:0.85rem; padding:10px 12px; border-radius:8px; display:none;}
+  .form-msg.ok{background:rgba(52,183,107,0.1); color:#1E7C46; display:block;}
+  .form-msg.err{background:rgba(214,83,75,0.1); color:#A8362E; display:block;}
+
+  .pay-card{background:var(--navy-deep); color:#fff; border-radius:14px; padding:28px; height:fit-content;}
+  .pay-card h3{color:#fff; font-size:1.15rem; margin-bottom:4px;}
+  .pay-card .price{font-family:var(--display); font-size:2.6rem; font-weight:700; color:var(--gold); margin:14px 0 4px;}
+  .pay-card .price span{font-size:1rem; color:#C7D2DE; font-weight:500; font-family:var(--body);}
+  .pay-feature{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px dashed var(--line-dark); font-size:0.87rem; color:#D8E1EA;}
+  .pay-feature .mark{color:var(--green); font-weight:700; flex-shrink:0;}
+  .pay-status{
+    margin-top:16px; font-family:var(--mono); font-size:0.75rem; padding:10px 12px;
+    border-radius:8px; background:rgba(255,255,255,0.05); border:1px solid var(--line-dark); color:#C7D2DE;
+  }
+
+  /* admin login */
+  .admin-card{max-width:420px; margin:0 auto; background:var(--card); border:1px solid var(--line-light); border-radius:14px; padding:28px;}
+  .admin-warn{
+    font-size:0.8rem; color:#8A5A16; background:rgba(232,163,61,0.12);
+    border:1px solid rgba(232,163,61,0.35); padding:10px 12px; border-radius:8px; margin-top:16px;
+  }
+
+  footer{background:var(--navy-deep); color:#93A2B4; padding:44px 0 26px;}
+  footer .foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:30px; margin-bottom:30px;}
+  @media(max-width:760px){ footer .foot-grid{grid-template-columns:1fr;} }
+  footer h4{color:#fff; font-size:0.9rem; margin-bottom:12px;}
+  footer a{display:block; color:#93A2B4; font-size:0.85rem; padding:4px 0;}
+  footer a:hover{color:var(--gold);}
+  .foot-bottom{border-top:1px solid var(--line-dark); padding-top:20px; font-size:0.76rem; font-family:var(--mono); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+</style>
+</head>
+<body>
+
+<div class="statusbar">
+  <div class="container">
+    <span>CHUKA UNIVERSITY · FACULTY OF ENGINEERING · BSc ELECTRICAL &amp; ELECTRONIC ENGINEERING</span>
+    <span class="led"><span class="dot"></span>SYSTEM ONLINE</span>
+  </div>
+</div>
+
+<header class="site">
+  <div class="navwrap">
+    <a href="#home" class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none">
+        <rect x="1" y="1" width="38" height="38" rx="8" stroke="#E8A33D" stroke-width="1.6"/>
+        <circle cx="12" cy="12" r="2.3" fill="#E8A33D"/>
+        <circle cx="28" cy="28" r="2.3" fill="#E8A33D"/>
+        <path d="M12 12 L12 22 L20 22 L20 28 L28 28" stroke="#E8A33D" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <circle cx="20" cy="22" r="1.6" fill="#fff"/>
+      </svg>
+      <div class="brand-text">Enemind<small>BSc EEE Titans</small></div>
+    </a>
+    <button class="navtoggle" id="navToggle" aria-label="Toggle menu">☰</button>
+    <nav class="links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#timetable">Timetable</a>
+      <a href="#assignments">Assignments</a>
+      <a href="#studydocs">Study Documents</a>
+      <a href="#announcements">Announcements</a>
+      <a href="#practical-hub">Practical Electronics Hub</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#sports">Sports</a>
+      <a href="#personnel">Personnel</a>
+      <a href="#registration">Registration</a>
+      <a href="#support">Academic Support</a>
+      <a href="#admin-login" class="admin">Admin Login</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HERO / HOME ================= -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" style="color:var(--gold);">Chuka University · Faculty of Engineering</div>
+        <h1>Never miss a class or event again — <span class="accent">Enemind</span> alerts your whole cohort.</h1>
+        <p class="lead">Enemind is the digital backbone for BSc EEE Titans: one place to register, view your timetable, catch announcements, and — once activated — get a reminder 1 hour before every class and a ping the moment admin posts a new event.</p>
+        <div class="hero-ctas">
+          <a href="#registration" class="btn btn-gold">Register your account →</a>
+          <a href="#timetable" class="btn btn-outline">View timetable</a>
+        </div>
+        <div class="hero-chips">
+          <span class="chip">⏰ Class reminders — 1hr before, with venue</span>
+          <span class="chip">📣 Instant event alerts from admin</span>
+          <span class="chip">🔒 One-time activation — KES 200</span>
+        </div>
+      </div>
+      <div class="circuit-panel">
+        <div class="cp-title">// Alert Status Preview</div>
+        <div class="cp-row"><span>Next class</span><b>Circuit Theory II</b></div>
+        <div class="cp-row"><span>Starts in</span><b>52 min</b></div>
+        <div class="cp-row"><span>Venue</span><b>EN-204</b></div>
+        <div class="cp-row"><span>Reminder channel</span><b>Email · SMS-ready</b></div>
+        <div class="cp-row"><span>Alerts status</span><b style="color:#34B76B;">● ACTIVE</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<svg class="trace" viewBox="0 0 1180 26" preserveAspectRatio="none"><path d="M0 13 H1180"/></svg>
+
+<!-- ================= TIMETABLE ================= -->
+<section id="timetable">
+  <div class="container">
+    <div class="eyebrow">Weekly Schedule</div>
+    <h2>Class Timetable</h2>
+    <p class="section-sub">Live once connected to the Timetable sheet — admin edits a row and every student with active alerts is reminded 1 hour before it starts.</p>
+    <div class="table-scroll">
+      <table class="timetable">
+        <thead><tr><th>Day</th><th>Time</th><th>Unit</th><th>Venue</th><th>Lecturer</th></tr></thead>
+        <tbody>
+          <tr><td>Monday</td><td>08:00–10:00</td><td>Circuit Theory II</td><td><span class="venue-tag">EN-204</span></td><td>Dr. M. Kiragu</td></tr>
+          <tr><td>Monday</td><td>11:00–13:00</td><td>Engineering Mathematics IV</td><td><span class="venue-tag">EN-101</span></td><td>Mr. J. Mwangi</td></tr>
+          <tr><td>Tuesday</td><td>09:00–12:00</td><td>Electronics Workshop</td><td><span class="venue-tag">Elec. Lab 2</span></td><td>Eng. P. Karimi</td></tr>
+          <tr><td>Wednesday</td><td>14:00–16:00</td><td>Digital Signal Processing</td><td><span class="venue-tag">EN-207</span></td><td>Dr. A. Njoroge</td></tr>
+          <tr><td>Thursday</td><td>08:00–10:00</td><td>Power Systems I</td><td><span class="venue-tag">EN-204</span></td><td>Dr. M. Kiragu</td></tr>
+          <tr><td>Friday</td><td>10:00–12:00</td><td>Control Systems</td><td><span class="venue-tag">EN-105</span></td><td>Mr. S. Otieno</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ASSIGNMENTS ================= -->
+<section class="alt" id="assignments">
+  <div class="container">
+    <div class="eyebrow">Coursework</div>
+    <h2>Assignments</h2>
+    <p class="section-sub">Deadlines pulled from the Assignments sheet. Students with active alerts get a heads-up email the evening before a deadline.</p>
+    <div class="grid grid-3">
+      <div class="card"><span class="tag">Circuit Theory II</span><h3>Two-Port Network Analysis</h3><p>Due Mon, 6 Jul 2026 · Submit as PDF via class rep.</p></div>
+      <div class="card"><span class="tag">DSP</span><h3>Z-Transform Problem Set</h3><p>Due Wed, 8 Jul 2026 · Group of 3, show working.</p></div>
+      <div class="card"><span class="tag">Power Systems I</span><h3>Load Flow Report</h3><p>Due Fri, 10 Jul 2026 · Individual submission.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STUDY DOCUMENTS ================= -->
+<section id="studydocs">
+  <div class="container">
+    <div class="eyebrow">Resource Library</div>
+    <h2>Study Documents</h2>
+    <p class="section-sub">Notes, past papers and lab manuals uploaded by class reps — organised by unit.</p>
+    <div class="grid grid-3">
+      <div class="card"><span class="tag">PDF</span><h3>Circuit Theory II — Lecture Notes 1–6</h3><p>Uploaded by class rep · 4.2 MB</p></div>
+      <div class="card"><span class="tag">PDF</span><h3>2024/2025 Past Papers Bundle</h3><p>All EEE second-year units · 12 files</p></div>
+      <div class="card"><span class="tag">DOCX</span><h3>Electronics Workshop Lab Manual</h3><p>Semester 2 · updated version</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANNOUNCEMENTS ================= -->
+<section class="alt" id="announcements">
+  <div class="container">
+    <div class="eyebrow">Notice Board</div>
+    <h2>Announcements</h2>
+    <p class="section-sub">Posted by admin — pushed instantly as an alert to every student who has activated notifications.</p>
+    <div class="card" style="padding:8px 24px;">
+      <div class="announce-item">
+        <div class="announce-date">02 Jul</div>
+        <div><h3>CAT 2 timetable released</h3><p>Check the Timetable tab — Circuit Theory II CAT moved to Thursday.</p></div>
+      </div>
+      <div class="announce-item">
+        <div class="announce-date">29 Jun</div>
+        <div><h3>Electronics Workshop — bring your kits</h3><p>All students required to bring their component kits from Monday.</p></div>
+      </div>
+      <div class="announce-item">
+        <div class="announce-date">24 Jun</div>
+        <div><h3>Enemind alerts now live</h3><p>Register and activate for KES 200 to start receiving reminders.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRACTICAL ELECTRONICS HUB ================= -->
+<section id="practical-hub">
+  <div class="container">
+    <div class="eyebrow">Hands-On</div>
+    <h2>Practical Electronics Hub</h2>
+    <p class="section-sub">Component guides, mini-projects and lab prep from the Titans workshop team.</p>
+    <div class="grid grid-3">
+      <div class="card"><span class="tag">Project</span><h3>555 Timer Astable Circuit</h3><p>Build guide + simulation file.</p></div>
+      <div class="card"><span class="tag">Guide</span><h3>Reading Resistor Colour Codes</h3><p>Quick reference chart included.</p></div>
+      <div class="card"><span class="tag">Project</span><h3>Arduino Line-Follower Robot</h3><p>Parts list, code, and wiring diagram.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GALLERY ================= -->
+<section class="alt" id="gallery">
+  <div class="container">
+    <div class="eyebrow">Moments</div>
+    <h2>Gallery</h2>
+    <p class="section-sub">Class events, lab sessions and campus life — photos added by admin.</p>
+    <div class="grid grid-3">
+      <div class="card" style="aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-family:var(--mono); font-size:0.8rem;">Photo — Lab Session</div>
+      <div class="card" style="aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-family:var(--mono); font-size:0.8rem;">Photo — Class Trip</div>
+      <div class="card" style="aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-family:var(--mono); font-size:0.8rem;">Photo — Graduation Prep</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SPORTS ================= -->
+<section id="sports">
+  <div class="container">
+    <div class="eyebrow">Beyond Class</div>
+    <h2>Sports</h2>
+    <p class="section-sub">Fixtures and results for EEE Titans teams.</p>
+    <div class="grid grid-3">
+      <div class="card"><span class="tag">Football</span><h3>Titans vs Civil Eng.</h3><p>Sat, 5 Jul · 3:00 PM · Main Pitch</p></div>
+      <div class="card"><span class="tag">Volleyball</span><h3>Inter-class league — Round 3</h3><p>Wed, 9 Jul · 5:00 PM · Sports Complex</p></div>
+      <div class="card"><span class="tag">Athletics</span><h3>Faculty Sports Day</h3><p>Sat, 19 Jul · All day</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PERSONNEL ================= -->
+<section class="alt" id="personnel">
+  <div class="container">
+    <div class="eyebrow">The Team</div>
+    <h2>Personnel</h2>
+    <p class="section-sub">Class leadership and admins who keep Enemind running.</p>
+    <div class="grid grid-3">
+      <div class="card person"><div class="avatar-ring">CR</div><h3>Class Representative</h3><p>Manages timetable &amp; announcements</p></div>
+      <div class="card person"><div class="avatar-ring">SA</div><h3>Site Admin</h3><p>Manages registrations &amp; alerts</p></div>
+      <div class="card person"><div class="avatar-ring">DL</div><h3>Department Liaison</h3><p>Coordinates with Faculty office</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REGISTRATION ================= -->
+<section id="registration">
+  <div class="container">
+    <div class="eyebrow">Join Enemind</div>
+    <h2>Create your account</h2>
+    <p class="section-sub">Register with your details below, then activate full alerts with a one-time KES 200 payment via Pesapal.</p>
+
+    <div class="reg-wrap">
+      <form class="form-card" id="regForm" novalidate>
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input type="text" id="fullName" name="fullName" placeholder="e.g. John Kamau Mwangi" required>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" placeholder="you@students.chuka.ac.ke" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number (Safaricom/Airtel M-Pesa)</label>
+          <input type="tel" id="phone" name="phone" placeholder="07XXXXXXXX" required pattern="^0[71][0-9]{8}$">
+        </div>
+        <div class="field">
+          <label>Profile photo</label>
+          <label class="upload-box" for="photo">
+            <img id="imgPreview" alt="Preview">
+            <div id="uploadLabel">📷 Click to upload your photo<br><span class="upload-hint">JPG or PNG, under 2MB</span></div>
+            <input type="file" id="photo" name="photo" accept="image/png, image/jpeg" required>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-navy btn-block" id="regSubmitBtn">Create account</button>
+        <div class="form-msg" id="regMsg"></div>
+        <p class="form-note">By registering you agree that your name, email, phone and photo are stored to identify you for class alerts. Data is kept in the department's private Google Sheet, visible only to admins.</p>
+      </form>
+
+      <div class="pay-card">
+        <div class="eyebrow" style="color:var(--gold);">Step 2</div>
+        <h3>Activate full alerts</h3>
+        <p style="color:#C7D2DE; font-size:0.88rem;">A one-time fee unlocks reminders for the rest of the semester.</p>
+        <div class="price">KES 200<span> / semester</span></div>
+        <div class="pay-feature"><span class="mark">✓</span> Class reminder 1 hour before start, with venue</div>
+        <div class="pay-feature"><span class="mark">✓</span> Instant alert when admin posts a new event</div>
+        <div class="pay-feature"><span class="mark">✓</span> Assignment deadline reminders</div>
+        <div class="pay-feature"><span class="mark">✓</span> Priority announcements to your email/phone</div>
+        <button class="btn btn-gold btn-block" id="payBtn" style="margin-top:20px;" disabled>Create your account first</button>
+        <div class="pay-status" id="payStatus">Status: not registered yet</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACADEMIC SUPPORT ================= -->
+<section class="alt" id="support">
+  <div class="container">
+    <div class="eyebrow">Resources</div>
+    <h2>Academic Support</h2>
+    <p class="section-sub">Extra help outside class hours.</p>
+    <div class="grid grid-3">
+      <div class="card"><span class="tag">Tutoring</span><h3>Peer tutoring sign-up</h3><p>Book a session with a senior student.</p></div>
+      <div class="card"><span class="tag">Counselling</span><h3>Student Welfare Office</h3><p>Confidential academic &amp; personal support.</p></div>
+      <div class="card"><span class="tag">Library</span><h3>Chuka University e-Library</h3><p>Access journals and reference texts online.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ADMIN LOGIN ================= -->
+<section id="admin-login">
+  <div class="container">
+    <div class="eyebrow" style="justify-content:center;">Restricted</div>
+    <h2 style="text-align:center;">Admin Login</h2>
+    <p class="section-sub" style="margin-left:auto; margin-right:auto; text-align:center;">For class reps and site admins managing the timetable, announcements and registrations.</p>
+    <div class="admin-card">
+      <div class="field">
+        <label for="adminUser">Admin email</label>
+        <input type="text" id="adminUser" placeholder="admin@bsceeetitans">
+      </div>
+      <div class="field">
+        <label for="adminPass">Password</label>
+        <input type="text" id="adminPass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-navy btn-block" id="adminBtn">Sign in</button>
+      <div class="admin-warn">⚠ This demo form is not a security boundary by itself. Wire it to the <code>adminLogin</code> action in the Apps Script backend (see setup guide), and additionally restrict edit-access on the underlying Google Sheet to admin Google accounts only.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <h4>Enemind — BSc EEE Titans</h4>
+        <p style="font-size:0.85rem; max-width:320px;">Built by and for Chuka University Faculty of Engineering students. Registration data and alerts are managed by class admins.</p>
+      </div>
+      <div>
+        <h4>Quick links</h4>
+        <a href="#timetable">Timetable</a>
+        <a href="#registration">Registration</a>
+        <a href="#announcements">Announcements</a>
+        <a href="#admin-login">Admin Login</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a href="mailto:eeetitans@chuka.ac.ke">eeetitans@chuka.ac.ke</a>
+        <a href="#personnel">Class Representative</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 BSc EEE Titans · Chuka University</span>
+      <span>ENEMIND v1.0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   CONFIG — replace these with your own values (see SETUP-GUIDE.md)
+   ===================================================================== */
+const CONFIG = {
+  // URL of your deployed Google Apps Script Web App (Code.gs in this project)
+  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzhJH7VwwSKAC6LgnNduKr7eOVFGDduZr996ojle_GeC41AxBLbITn_LdLM13feejyWsg/exec",
+  ACTIVATION_FEE_KES: 200
+};
+
+/* ---------- mobile nav ---------- */
+document.getElementById('navToggle').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+document.querySelectorAll('nav.links a').forEach(a=>{
+  a.addEventListener('click', ()=> document.getElementById('navLinks').classList.remove('open'));
+});
+
+/* ---------- image preview ---------- */
+const photoInput = document.getElementById('photo');
+const imgPreview = document.getElementById('imgPreview');
+const uploadLabel = document.getElementById('uploadLabel');
+let photoBase64 = null;
+
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showMsg('regMsg', 'Image must be under 2MB.', 'err');
+    photoInput.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    photoBase64 = e.target.result; // data:image/...;base64,....
+    imgPreview.src = photoBase64;
+    imgPreview.style.display = 'block';
+    uploadLabel.innerHTML = '<span class="upload-hint">Click to change photo</span>';
+  };
+  reader.readAsDataURL(file);
+});
+
+function showMsg(id, text, kind){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'form-msg ' + kind;
+}
+
+/* ---------- registration submit ---------- */
+let currentStudent = null; // { studentId, email }
+
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fullName = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+
+  if (!fullName || !email || !phone || !photoBase64) {
+    showMsg('regMsg', 'Please fill in every field and upload a photo.', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('regSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Creating account…';
+
+  try {
+    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'register',
+        fullName, email, phone, photoBase64
+      })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      currentStudent = { studentId: data.studentId, email };
+      showMsg('regMsg', 'Account created! Now activate alerts for KES 200 →', 'ok');
+      const payBtn = document.getElementById('payBtn');
+      payBtn.disabled = false;
+      payBtn.textContent = `Pay KES ${CONFIG.ACTIVATION_FEE_KES} via Pesapal`;
+      document.getElementById('payStatus').textContent = 'Status: registered — alerts not yet active';
+    } else {
+      showMsg('regMsg', data.message || 'Something went wrong. Please try again.', 'err');
+    }
+  } catch (err) {
+    showMsg('regMsg', 'Could not reach the server. Check your connection or try again shortly.', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Create account';
+  }
+});
+
+/* ---------- payment (Pesapal) ---------- */
+document.getElementById('payBtn').addEventListener('click', async () => {
+  if (!currentStudent) return;
+  const payBtn = document.getElementById('payBtn');
+  payBtn.disabled = true;
+  payBtn.textContent = 'Redirecting to Pesapal…';
+  document.getElementById('payStatus').textContent = 'Status: initiating payment…';
+
+  try {
+    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'initiatePayment',
+        studentId: currentStudent.studentId,
+        email: currentStudent.email,
+        amount: CONFIG.ACTIVATION_FEE_KES
+      })
+    });
+    const data = await res.json();
+
+    if (data.success && data.redirectUrl) {
+      window.location.href = data.redirectUrl; // Pesapal hosted payment page
+    } else {
+      document.getElementById('payStatus').textContent = 'Status: ' + (data.message || 'could not start payment.');
+      payBtn.disabled = false;
+      payBtn.textContent = `Pay KES ${CONFIG.ACTIVATION_FEE_KES} via Pesapal`;
+    }
+  } catch (err) {
+    document.getElementById('payStatus').textContent = 'Status: network error — please retry.';
+    payBtn.disabled = false;
+    payBtn.textContent = `Pay KES ${CONFIG.ACTIVATION_FEE_KES} via Pesapal`;
+  }
+});
+
+/* ---------- handle return from Pesapal (?OrderTrackingId=...) ---------- */
+(async function checkReturnFromPesapal(){
+  const params = new URLSearchParams(window.location.search);
+  const trackingId = params.get('OrderTrackingId');
+  if (!trackingId) return;
+
+  document.getElementById('payStatus').textContent = 'Status: confirming payment…';
+  try {
+    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL + '?action=checkPaymentStatus&orderTrackingId=' + encodeURIComponent(trackingId));
+    const data = await res.json();
+    if (data.success && data.status === 'COMPLETED') {
+      document.getElementById('payStatus').textContent = '✅ Alerts active — welcome to Enemind!';
+    } else {
+      document.getElementById('payStatus').textContent = 'Status: ' + (data.status || 'pending') + '. Refresh in a minute if just paid.';
+    }
+  } catch(e) {
+    document.getElementById('payStatus').textContent = 'Status: could not confirm yet — refresh shortly.';
+  }
+  document.getElementById('registration').scrollIntoView({behavior:'smooth'});
+})();
+
+/* ---------- admin login (demo — wire to Apps Script adminLogin action) ---------- */
+document.getElementById('adminBtn').addEventListener('click', async () => {
+  const email = document.getElementById('adminUser').value.trim();
+  const pass = document.getElementById('adminPass').value.trim();
+  if (!email || !pass) return;
+  try {
+    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+      method:'POST',
+      body: JSON.stringify({ action:'adminLogin', email, password: pass })
+    });
+    const data = await res.json();
+    alert(data.success ? 'Signed in. Build your admin dashboard view here.' : (data.message || 'Invalid credentials.'));
+  } catch(e){
+    alert('Could not reach the server.');
+  }
+});
+
+/* ---------- active nav highlight ---------- */
+const sections = document.querySelectorAll('section[id]');
+const navAnchors = document.querySelectorAll('nav.links a');
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      navAnchors.forEach(a=>a.style.color = '');
+      const active = document.querySelector(`nav.links a[href="#${entry.target.id}"]`);
+      if(active) active.style.color = 'var(--gold)';
+    }
+  });
+}, {rootMargin: '-45% 0px -50% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
